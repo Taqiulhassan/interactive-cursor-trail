@@ -101,68 +101,95 @@
 // }
 
 // Image Trail Effect...................................................................................
+
 const zone = document.querySelector('[data-trail-zone]');
-const layer = document.getElemnetById('trail-layer');
+const layer = document.getElementById('trail-layer');
+const cursor = document.querySelector('.cursor');
 
-const images = [];
+const images = [
+  'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400',
+  'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=400',
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400',
+  'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=400',
+];
 
-// pre-create a fixed pool of elements and reuse them -
-// cheaper than creating a new <img> on every mousemove
 const POOL_SIZE = 8;
 const pool = [];
+
 for (let i = 0; i < POOL_SIZE; i++) {
   const el = document.createElement('div');
-  el.className = 'trial-item';
+  el.className = 'trail-item';
+
   const img = document.createElement('img');
   img.src = images[i % images.length];
+
   el.appendChild(img);
   layer.appendChild(el);
   pool.push(el);
 }
 
 let poolIndex = 0;
-let lastX = null,
-  lastY = null;
+let lastX = null;
+let lastY = null;
 let inside = false;
+
+function dist(x1, y1, x2, y2) {
+  return Math.hypot(x2 - x1, y2 - y1);
+}
 
 zone.addEventListener('mouseenter', () => {
   inside = true;
 });
+
 zone.addEventListener('mouseleave', () => {
   inside = false;
   lastX = null;
   lastY = null;
+  cursor.style.opacity = '0';
 });
+
 window.addEventListener('mousemove', (e) => {
+  cursor.style.left = `${e.clientX - 25}px`;
+  cursor.style.top = `${e.clientY - 25}px`;
+  cursor.style.opacity = '1';
+
   if (!inside) return;
+
   if (lastX === null) {
     lastX = e.clientX;
     lastY = e.clientY;
+    return;
   }
 
-  // only spawn once the cursor has moved far enough - keeps the trail spaced out
   if (dist(e.clientX, e.clientY, lastX, lastY) < 70) return;
+
   lastX = e.clientX;
   lastY = e.clientY;
 
   const el = pool[poolIndex % POOL_SIZE];
   poolIndex++;
+
   const rot = (Math.random() * 16 - 8).toFixed(1);
 
   el.classList.remove('show');
   el.style.transition = 'none';
+
   el.style.transform = `translate3d(${e.clientX - 75}px, ${e.clientY - 95}px, 0) scale(.6) rotate(${rot}deg)`;
-  void el.offsetWidth; // force reflow so the transition restarts cleanly
+
+  void el.offsetWidth;
 
   el.style.transition = '';
+
   requestAnimationFrame(() => {
-    el.classlist.add('show');
-    el.style.transition = `translate3d(${e.clientX - 75}px, ${e.clientY - 95}px, 0) scale(1) rotate(${rot}deg)`;
+    el.classList.add('show');
+
+    el.style.transform = `translate3d(${e.clientX - 75}px, ${e.clientY - 95}px, 0) scale(1) rotate(${rot}deg)`;
   });
 
   clearTimeout(el._hideTimer);
+
   el._hideTimer = setTimeout(() => {
     el.classList.remove('show');
-    el.style.transform += ' scale(0.8)';
+    el.style.transform = `translate3d(${e.clientX - 75}px, ${e.clientY - 95}px, 0) scale(.8) rotate(${rot}deg)`;
   }, 820);
 });

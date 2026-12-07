@@ -6,21 +6,24 @@
 
 body {
   background-color: #010101;
+  overflow: hidden;
 }
 
-/* -------------------cursor section--------------------- */
+/* Custom Cursor */
 
 .cursor {
-  position: absolute;
-  top: -25;
-  left: -25;
+  position: fixed;
+  top: -25px;
+  left: -25px;
   height: 50px;
   width: 50px;
   border-radius: 50%;
   background-color: whitesmoke;
+  pointer-events: none;
+  z-index: 100;
 }
 
-/* ------------------------Wrapper--------------------- */
+/* Wrapper */
 
 .wrapper {
   height: 100vh;
@@ -37,15 +40,16 @@ body {
   flex-direction: column;
   line-height: 1;
   text-align: center;
-  font-family: Cambria, Cochin, Geaogia, Times, 'Times New Roman', serif;
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
 }
 
-#hero-title .ch {
+#hero-title .word {
   display: inline-block;
   will-change: transform;
 }
 
-/* trail-layer */
+/* Trail Layer */
+
 #trail-layer {
   position: fixed;
   inset: 0;
